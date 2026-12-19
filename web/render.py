@@ -2,7 +2,7 @@
 
 The renderer is a client of the API's HTTP endpoints only; it never reads the
 database (ADR-010). Every page is a directory with an `index.html`, and every
-internal link is relative, so the site works under any path on GitHub Pages.
+internal link is relative, so the site works under any path on any host.
 The one exception is `404.html`, which the host serves at any depth: when the
 site's public URL is known, its links start from that URL's path.
 """
@@ -57,8 +57,8 @@ def render_site(
             that have no races are left out. A season is finished when its last
             round has results; until then its standings show leaders.
         site_url: The site's public URL, ending in "/", such as
-            "https://fabriciolelis.github.io/formula-insights-api/". With it,
-            pages get a canonical URL and an Open Graph image, and the 404
+            "https://d3rccsqqedus2b.cloudfront.net/". With it, pages get a
+            canonical URL and an Open Graph image, and the 404
             page links from its path; without it they have neither and the
             404 page links from "/".
 
@@ -144,7 +144,10 @@ def render_site(
                 results=results[(year, race["round"])], **common,
             )
     careers = driver_careers(results, standings)
-    calendar = {year: {race["round"]: race for race in season_races} for year, season_races in races.items()}
+    calendar = {
+        year: {race["round"]: race for race in season_races}
+        for year, season_races in races.items()
+    }
     _write(
         out, "drivers", "drivers.html",
         groups=_by_initial(sorted(careers.values(), key=_surname_order)),
@@ -175,7 +178,9 @@ def _by_initial(careers: list[dict]) -> list[tuple[str, list[dict]]]:
     """Group careers already in surname order by the plain initial of the surname (Ü is U)."""
     return [
         (initial, list(group))
-        for initial, group in groupby(careers, key=lambda career: _plain(career["family_name"])[:1].upper())
+        for initial, group in groupby(
+            careers, key=lambda career: _plain(career["family_name"])[:1].upper()
+        )
     ]
 
 
